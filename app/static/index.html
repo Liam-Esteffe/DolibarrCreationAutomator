@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dolibarr Automator</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow">Plan de contrôle</p>
+      <h1>Dolibarr Automator</h1>
+    </div>
+    <form id="session-form" class="session">
+      <label>Jeton
+        <input id="token" type="password" autocomplete="current-password" required>
+      </label>
+      <label>Auteur
+        <input id="actor" type="text" value="admin" maxlength="64" required>
+      </label>
+      <button type="submit">Connecter</button>
+      <p id="who" class="who"></p>
+    </form>
+  </header>
+  <p id="banner" class="banner" hidden></p>
+  <main id="app" hidden>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Serveurs</h2>
+      </div>
+      <form id="server-form" class="grid-form">
+        <label>Nom <input name="name" required placeholder="edge-1"></label>
+        <label>Hôte <input name="hostname" required placeholder="localhost"></label>
+        <label>Utilisateur SSH <input name="ssh_user" required value="deploy"></label>
+        <label>Port <input name="ssh_port" type="number" min="1" max="65535" value="22" required></label>
+        <label>Driver
+          <select name="driver">
+            <option value="local" selected>local</option>
+            <option value="ssh">ssh</option>
+          </select>
+        </label>
+        <button type="submit">Enregistrer</button>
+      </form>
+      <div id="servers"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Instances</h2>
+      </div>
+      <form id="instance-form" class="grid-form">
+        <label>Serveur <select name="server_id" required></select></label>
+        <label>Client <input name="client_name" required placeholder="Acme"></label>
+        <label>Domaine <input name="domain" required placeholder="acme.example.com"></label>
+        <label>Version <input name="dolibarr_version" required value="21.0.1"></label>
+        <label>Admin <input name="admin_username" required value="admin"></label>
+        <label>Mot de passe admin <input name="admin_password" type="password" minlength="12" required></label>
+        <label>Modules <input name="modules" placeholder="modSociete, modFacture"></label>
+        <button type="submit">Déployer</button>
+      </form>
+      <div id="instances"></div>
+      <form id="action-form" class="actions" hidden>
+        <p id="selected-label"></p>
+        <button type="button" data-action="start">Démarrer</button>
+        <button type="button" data-action="stop">Arrêter</button>
+        <button type="button" data-action="suspend">Suspendre</button>
+        <button type="button" data-action="backup">Sauvegarder</button>
+        <button type="button" data-action="retry">Réessayer</button>
+        <label>Version
+          <input id="next-version" value="21.0.2">
+        </label>
+        <button type="button" data-action="update">Mettre à jour</button>
+        <label>Sauvegarde
+          <select id="backup-id"></select>
+        </label>
+        <button type="button" data-action="restore">Restaurer</button>
+      </form>
+    </section>
+    <section class="panel wide">
+      <div class="panel-head">
+        <h2>Timeline</h2>
+      </div>
+      <div id="timeline"></div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
