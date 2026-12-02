@@ -42,17 +42,20 @@ def test_ssh_command_is_not_a_shell_string():
     assert isinstance(command, list)
 
 
-def test_production_refuses_development_credentials():
-    env = {
+def _settings_env(doli_env: str) -> dict[str, str]:
+    return {
         "PATH": os.environ["PATH"],
         "HOME": os.environ.get("HOME", "/tmp"),
-        "DOLI_ENV": "production",
+        "DOLI_ENV": doli_env,
         "DOLI_ADMIN_TOKEN": "dev-admin-token",
         "DOLI_OPERATOR_TOKEN": "dev-operator-token",
         "DOLI_SECRET_KEY": Fernet.generate_key().decode(),
         "DATABASE_URL": "postgresql+psycopg://ubuntu@/dolibarr_saas?host=/var/run/postgresql",
     }
-    completed = subprocess.run(
+
+
+def _load_settings(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
         [sys.executable, "-c", "from app.config import Settings; Settings()"],
         cwd=ROOT,
         env=env,
@@ -60,5 +63,10 @@ def test_production_refuses_development_credentials():
         text=True,
         check=False,
     )
-    assert completed.returncode != 0
-    assert "Refusing to start with development credentials" in completed.stderr
+
+
+def test_published_tokens_are_refused_in_every_environment():
+    for name in ("production", "Production", "prod", "development"):
+        completed = _load_settings(_settings_env(name))
+        assert completed.returncode != 0, name
+        assert "Refusing to start with development credentials" in completed.stderr

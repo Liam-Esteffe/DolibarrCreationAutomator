@@ -10,7 +10,7 @@ Plan de contrôle pour préparer et suivre des instances Dolibarr. Ce dépôt fa
 - Le script d'agent refuse de détruire une instance dont le manifeste est `running`. Une mise à jour ou une restauration interrompue après coup demande une vérification des fichiers.
 - Les journaux passent par un filtre qui retire les mots de passe. Les fichiers `secrets.env` et la clé privée du certificat restent sur disque en mode `0600`.
 - Le battement de cœur fait confiance aux chiffres envoyés par l'agent du serveur. `Sonder` ne mesure le disque que pour le driver `local`.
-- Les jetons `dev-admin-token` et `dev-operator-token` sont des accès locaux. Le processus refuse de démarrer si `DOLI_ENV=production` avec ces jetons.
+- Les jetons publiés `dev-admin-token` et `dev-operator-token` sont refusés dans tous les environnements. Le premier démarrage écrit des jetons aléatoires dans `.env`. L'API n'écoute que sur `127.0.0.1`.
 - Le rôle PostgreSQL local `ubuntu` est superutilisateur, joignable par le socket du système. Il ne faut pas l'exposer sur le réseau.
 - Le driver `ssh` est enregistrable, mais aucune commande distante n'est exécutée. La forme de la commande `ssh` est testée, pas lancée.
 - Le script local n'installe pas Dolibarr, ne recharge pas nginx et ne demande pas de certificat public. Il écrit un plan : script SQL, vhost, certificat auto-signé, liste de modules et fichier de secrets.
@@ -65,7 +65,7 @@ bash scripts/cloud-agent-install.sh
 bash scripts/cloud-agent-start.sh
 ```
 
-L'API écoute sur le port `8000`. Le jeton administrateur local est `dev-admin-token`, le jeton opérateur est `dev-operator-token`. L'interface est sur `/`. Les routes sont sous `/api` et le schéma interactif est sur `/docs`.
+L'API écoute sur `127.0.0.1:8000`. Les jetons locaux sont dans `.env`, créé au premier démarrage. L'interface est sur `/`. Les routes sont sous `/api` et le schéma interactif est sur `/docs`.
 
 ```bash
 .venv/bin/pytest
